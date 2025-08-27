@@ -1,6 +1,20 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components";
+import { menuItems } from "@/constants";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { CustomQueryClientProvider } from "@/providers/queryClient";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +41,29 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <CustomQueryClientProvider>
+          <SidebarProvider>
+            <Sidebar>
+              <SidebarHeader />
+              <SidebarContent>
+                {menuItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild>
+                      <a href={item.url}>
+                        {item.icon}
+                        <span>{item.title}</span>
+                      </a>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarContent>
+              <SidebarFooter />
+            </Sidebar>
+
+            <main className="p-6 w-full">{children}</main>
+          </SidebarProvider>
+          {children}
+        </CustomQueryClientProvider>
       </body>
     </html>
   );
